@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>World Football Ranking</title>
+<style>
+    body { font-family: Arial; background:#111; color:white; padding:20px; }
+    h1 { text-align:center; }
+    table { width:100%; border-collapse: collapse; margin-top:20px; }
+    th, td { border:1px solid #444; padding:6px; text-align:center; }
+    th { background:#222; }
+    .vip { background:#663300 !important; color:#fff; font-weight:bold; }
+    button { padding:4px 10px; margin:2px; }
+    input { padding:6px; width:200px; margin-right:10px; }
+</style>
+</head>
+<body>
+
+<h1>🌍 WORLD FOOTBALL RANKING</h1>
+
+<input type="text" id="searchClub" placeholder="Search Club...">
+<input type="text" id="searchCountry" placeholder="Search Country...">
+<button onclick="saveData()">SAVE</button>
+<button onclick="loadData()">LOAD</button>
+
+<table>
+<thead>
+<tr>
+    <th>Rank</th>
+    <th>Club</th>
+    <th>Country</th>
+    <th>Win</th>
+    <th>Draw</th>
+    <th>Loss</th>
+    <th>Points</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<script>
+// ================================
+// DATA 227 CLUB + NEGARA
+// ================================
+let clubs = [
+    {name:"Barcelona", country:"Spain", points:2000},
+    {name:"Real Madrid", country:"Spain", points:2000},
+    {name:"Liverpool", country:"England", points:2000},
+    {name:"Man City", country:"England", points:2000},
+    {name:"Arsenal", country:"England", points:2000},
+    {name:"Chelsea", country:"England", points:2000},
+    {name:"Man United", country:"England", points:2000},
+    {name:"PSG", country:"France", points:2000},
+    {name:"Juventus", country:"Italy", points:2000},
+    {name:"Inter Milan", country:"Italy", points:2000},
+
+    // Rank 11–227 (1000 points)
+    {name:"Villarreal", country:"Spain", points:1000},
+    {name:"Atletico Madrid", country:"Spain", points:1000},
+    {name:"Real Betis", country:"Spain", points:1000},
+    {name:"Espanyol", country:"Spain", points:1000},
+    {name:"Athletic Bilbao", country:"Spain", points:1000},
+    {name:"Sevilla FC", country:"Spain", points:1000},
+    {name:"Real Sociedad", country:"Spain", points:1000},
+    {name:"Celta Vigo", country:"Spain", points:1000},
+    {name:"Elche", country:"Spain", points:1000},
+    {name:"Crystal Palace", country:"England", points:1000},
+    {name:"Brighton", country:"England", points:1000},
+    {name:"Sunderland", country:"England", points:1000},
+    {name:"Bournemouth", country:"England", points:1000},
+    {name:"Aston Villa", country:"England", points:1000},
+    {name:"Brentford", country:"England", points:1000},
+    {name:"Everton", country:"England", points:1000},
+    {name:"Newcastle", country:"England", points:1000},
+    {name:"Fulham", country:"England", points:1000},
+    {name:"Nottingham Forest", country:"England", points:1000},
+    {name:"West Ham", country:"England", points:1000},
+    {name:"SSC Napoli", country:"Italy", points:1000},
+    {name:"Bologna", country:"Italy", points:1000},
+    {name:"AS Roma", country:"Italy", points:1000},
+    {name:"AC Milan", country:"Italy", points:1000},
+    {name:"Como", country:"Italy", points:1000},
+    {name:"Sassuolo", country:"Italy", points:1000},
+    {name:"SS Lazio", country:"Italy", points:1000},
+    {name:"Udinese", country:"Italy", points:1000},
+    {name:"Cremonese", country:"Italy", points:1000},
+    {name:"Torino", country:"Italy", points:1000},
+    {name:"Atalanta", country:"Italy", points:1000},
+    {name:"Cagliari", country:"Italy", points:1000},
+    {name:"Lecce", country:"Italy", points:1000},
+    {name:"Pisa", country:"Italy", points:1000},
+    {name:"Parma", country:"Italy", points:1000},
+    {name:"Genoa", country:"Italy", points:1000},
+    {name:"Fiorentina", country:"Italy", points:1000},
+    {name:"Hellas Verona", country:"Italy", points:1000},
+    {name:"Marseille", country:"France", points:1000},
+    {name:"Lens", country:"France", points:1000},
+    {name:"Strasbourg", country:"France", points:1000},
+    {name:"Rennes", country:"France", points:1000},
+    {name:"Losc Lille", country:"France", points:1000},
+    {name:"Lyon", country:"France", points:1000},
+    {name:"AS Monaco", country:"Monaco", points:1000},
+    {name:"OGC Nice", country:"France", points:1000},
+    {name:"Toulouse", country:"France", points:1000},
+    {name:"Paris FC", country:"France", points:1000},
+    {name:"Le Havre", country:"France", points:1000},
+    {name:"Eintracht Frankfurt", country:"Germany", points:1000},
+    {name:"Borussia Dortmund", country:"Germany", points:1000},
+    {name:"PSV Eindhoven", country:"Netherlands", points:1000},
+    {name:"Feyenoord", country:"Netherlands", points:1000},
+    {name:"AZ Alkmaar", country:"Netherlands", points:1000},
+    {name:"Ajax", country:"Netherlands", points:1000},
+    {name:"Utrecht", country:"Netherlands", points:1000},
+    {name:"Groningen", country:"Netherlands", points:1000},
+    {name:"Twente", country:"Netherlands", points:1000},
+    {name:"Fortuna Sittard", country:"Netherlands", points:1000},
+    {name:"Go Ahead Eagles", country:"Netherlands", points:1000},
+    {name:"FC Basel", country:"Switzerland", points:1000},
+    {name:"Lugano", country:"Switzerland", points:1000},
+    {name:"Lausanne", country:"Switzerland", points:1000},
+    {name:"Sion", country:"Switzerland", points:1000},
+    {name:"Zurich", country:"Switzerland", points:1000},
+    {name:"Anderlecht", country:"Belgium", points:1000},
+    {name:"Gent", country:"Belgium", points:1000},
+    {name:"Genk", country:"Belgium", points:1000},
+    {name:"Antwerp", country:"Belgium", points:1000},
+    {name:"Copenhagen", country:"Denmark", points:1000},
+    {name:"Midtjylland", country:"Denmark", points:1000},
+    {name:"Brondby", country:"Denmark", points:1000},
+    {name:"Kashima Antlers", country:"Japan", points:1000},
+    {name:"Kashiwa Reysol", country:"Japan", points:1000},
+    {name:"Vissel Kobe", country:"Japan", points:1000},
+    {name:"Sanfrecce Hiroshima", country:"Japan", points:1000},
+    {name:"Kawasaki Frontale", country:"Japan", points:1000},
+    {name:"Urawa Reds", country:"Japan", points:1000},
+    {name:"Gamba Osaka", country:"Japan", points:1000},
+    {name:"Cerezo Osaka", country:"Japan", points:1000},
+    {name:"FC Tokyo", country:"Japan", points:1000},
+    {name:"Avispa Fukuoka", country:"Japan", points:1000},
+    {name:"Shimizu S-Pulse", country:"Japan", points:1000},
+    {name:"Tokyo Verdy", country:"Japan", points:1000},
+    {name:"Nagoya Grampus", country:"Japan", points:1000},
+    {name:"Yokohama F. Marinos", country:"Japan", points:1000},
+    {name:"Shonan Bellmare", country:"Japan", points:1000},
+    {name:"Albirex Niigata", country:"Japan", points:1000},
+    {name:"Fagiano Okayama", country:"Japan", points:1000},
+    {name:"Yokohama FC", country:"Japan", points:1000},
+
+    // THAILAND
+    {name:"Buriram United", country:"Thailand", points:1000},
+    {name:"Bangkok United", country:"Thailand", points:1000},
+    {name:"Ratchaburi", country:"Thailand", points:1000},
+    {name:"Port FC", country:"Thailand", points:1000},
+    {name:"BG Pathum United", country:"Thailand", points:1000},
+    {name:"Chiangrai United", country:"Thailand", points:1000},
+    {name:"PT Prachuap FC", country:"Thailand", points:1000},
+    {name:"Sukhothai", country:"Thailand", points:1000},
+    {name:"Chonburi", country:"Thailand", points:1000},
+    {name:"Muangthong United", country:"Thailand", points:1000},
+
+    // KOREA
+    {name:"Jeonbuk", country:"South Korea", points:1000},
+    {name:"Pohang Steelers", country:"South Korea", points:1000},
+    {name:"FC Seoul", country:"South Korea", points:1000},
+    {name:"Gwangju", country:"South Korea", points:1000},
+    {name:"Ulsan", country:"South Korea", points:1000},
+    {name:"Suwon FC", country:"South Korea", points:1000},
+    {name:"Jeju United", country:"South Korea", points:1000},
+    {name:"Daegu", country:"South Korea", points:1000},
+
+    // SAUDI / QATAR / IRAN
+    {name:"Al Hilal", country:"Saudi Arabia", points:1000},
+    {name:"Al Nassr", country:"Saudi Arabia", points:1000},
+    {name:"Al Ahli Saudi", country:"Saudi Arabia", points:1000},
+    {name:"Al Rayyan", country:"Qatar", points:1000},
+    {name:"Al Shad", country:"Qatar", points:1000},
+    {name:"Al Gharafa", country:"Qatar", points:1000},
+    {name:"Al Duhail", country:"Qatar", points:1000},
+    {name:"Al Wakrah", country:"Qatar", points:1000},
+    {name:"Sepahan SC", country:"Iran", points:1000},
+    {name:"Persepolis", country:"Iran", points:1000},
+    {name:"Esteghal", country:"Iran", points:1000},
+    {name:"Tractor", country:"Iran", points:1000},
+
+    // AUSTRALIA
+    {name:"Macarthur", country:"Australia", points:1000},
+    {name:"Melbourne City", country:"Australia", points:1000},
+    {name:"Central Coast Mariners", country:"Australia", points:1000},
+    {name:"Sydney FC", country:"Australia", points:1000},
+
+    // INDONESIA
+    {name:"Persib Bandung", country:"Indonesia", points:1000},
+
+    // CHINA
+    {name:"Beijing FC", country:"China", points:1000},
+    {name:"Shanghai Port FC", country:"China", points:1000},
+    {name:"Shanghai Shenhua", country:"China", points:1000},
+
+    // ASEAN
+    {name:"Tampines Rovers", country:"Singapore", points:1000},
+    {name:"Lion City Sailors", country:"Singapore", points:1000},
+    {name:"Selangor", country:"Malaysia", points:1000},
+    {name:"Johor Darul Takzim", country:"Malaysia", points:1000},
+
+    // MIDDLE EAST
+    {name:"Al Wanda", country:"UAE", points:1000},
+    {name:"Shabab Al Ahli Dubai", country:"UAE", points:1000},
+    {name:"Sharjah FC", country:"UAE", points:1000},
+    {name:"Al Ain", country:"UAE", points:1000},
+
+    // BRAZIL
+    {name:"Fortaleza", country:"Brazil", points:1000},
+    {name:"Bahia", country:"Brazil", points:1000},
+    {name:"Cruzeiro", country:"Brazil", points:1000},
+    {name:"Atletico Mineiro", country:"Brazil", points:1000},
+    {name:"Vasco da Gama", country:"Brazil", points:1000},
+    {name:"Botafogo", country:"Brazil", points:1000},
+    {name:"Flamengo", country:"Brazil", points:1000},
+    {name:"Fluminense", country:"Brazil", points:1000},
+    {name:"Corinthians", country:"Brazil", points:1000},
+    {name:"Internacional", country:"Brazil", points:1000},
+    {name:"Palmeiras", country:"Brazil", points:1000},
+    {name:"Sao Paulo", country:"Brazil", points:1000},
+    {name:"Gremio", country:"Brazil", points:1000},
+    {name:"Red Bull Bragantino", country:"Brazil", points:1000},
+    {name:"Santos FC", country:"Brazil", points:1000},
+    {name:"EC Juventude", country:"Brazil", points:1000},
+
+    // ARGENTINA
+    {name:"Lanus", country:"Argentina", points:1000},
+    {name:"Buenos Aires", country:"Argentina", points:1000},
+    {name:"Boca Junior", country:"Argentina", points:1000},
+    {name:"River Plate", country:"Argentina", points:1000},
+    {name:"Liniers", country:"Argentina", points:1000},
+
+    // MLS + USL
+    {name:"Vancouver Whitecaps", country:"USA", points:1000},
+    {name:"Portland Timbers", country:"USA", points:1000},
+    {name:"Minnesota United", country:"USA", points:1000},
+    {name:"Toronto FC", country:"Canada", points:1000},
+    {name:"Seattle Sounders", country:"USA", points:1000},
+    {name:"Montreal Impact", country:"Canada", points:1000},
+    {name:"New England", country:"USA", points:1000},
+    {name:"Chicago Fire", country:"USA", points:1000},
+    {name:"Real Salt Lake", country:"USA", points:1000},
+    {name:"New York RB", country:"USA", points:1000},
+    {name:"New York City", country:"USA", points:1000},
+    {name:"Columbus Crew", country:"USA", points:1000},
+    {name:"Philadelphia", country:"USA", points:1000},
+    {name:"Colorado Rapids", country:"USA", points:1000},
+    {name:"FC Cincinnati", country:"USA", points:1000},
+    {name:"Sporting Kansas City", country:"USA", points:1000},
+    {name:"DC United", country:"USA", points:1000},
+    {name:"St Louis City", country:"USA", points:1000},
+    {name:"San Jose", country:"USA", points:1000},
+    {name:"Nashville", country:"USA", points:1000},
+    {name:"Charlotte", country:"USA", points:1000},
+    {name:"Los Angeles FC", country:"USA", points:1000},
+    {name:"Los Angeles Galaxy", country:"USA", points:1000},
+    {name:"Atlanta United", country:"USA", points:1000},
+    {name:"FC Dallas", country:"USA", points:1000},
+    {name:"San Diego FC", country:"USA", points:1000},
+    {name:"Austin FC", country:"USA", points:1000},
+    {name:"Houston Dynamo", country:"USA", points:1000},
+    {name:"Orlando City", country:"USA", points:1000},
+    {name:"Inter Miami", country:"USA", points:1000},
+    {name:"Miami FC", country:"USA", points:1000},
+    {name:"Phoenix Rising FC", country:"USA", points:1000},
+    {name:"Charleston Battery", country:"USA", points:1000},
+    {name:"Orange County FC", country:"USA", points:1000},
+    {name:"FC Tulsa", country:"USA", points:1000},
+    {name:"Las Vegas Lights FC", country:"USA", points:1000},
+    {name:"Oakland Roots", country:"USA", points:1000},
+    {name:"Louisville City FC", country:"USA", points:1000},
+    {name:"Hartford Athletic", country:"USA", points:1000},
+    {name:"Lexington SC", country:"USA", points:1000},
+    {name:"Loudoun United FC", country:"USA", points:1000},
+    {name:"Detroit City FC", country:"USA", points:1000},
+    {name:"Rhode Island FC", country:"USA", points:1000},
+    {name:"North Carolina FC", country:"USA", points:1000},
+    {name:"Pittsburgh Riverhounds", country:"USA", points:1000},
+    {name:"memphis bw", country 
+      :"USA", points:1000},
+      {name:"tolima",country
+      :"USA", points:1000},
+      {name:"boyaca",country
+      :"USA",points:1000},
+      {name:"guadalajara",country
+      :"ARGENTINA",points:1000},
+      {name:"universidad de chile",country
+      :"chile",points:1000},
+      {name:"coquimbo",country
+      :"chile",points:1000},
+      {name:"La fortaleza",country
+      :"argentina",points:1000},
+      {name:"tigres UANL",country
+      :"argentina",points:1000},
+      {name:"club america",country
+      :"USA",points:1000},
+      {name:"El Salvador",country
+      :"USA",points:1000},
+
+    // ENGLAND EXTRA
+    {name:"Tottenham Hotspur", country:"England", points:1000},
+    {name:"Wolves FC", country:"England", points:1000}
+];
+
+// ================================
+//  DISPLAY
+// ================================
+function render(){
+    let list = [...clubs];
+    list.sort((a,b)=>b.points - a.points);
+
+    let clubSearch = document.getElementById("searchClub").value.toLowerCase();
+    let countrySearch = document.getElementById("searchCountry").value.toLowerCase();
+
+    list = list.filter(c =>
+        c.name.toLowerCase().includes(clubSearch) &&
+        c.country.toLowerCase().includes(countrySearch)
+    );
+
+    let html = "";
+    list.forEach((c,i)=>{
+        html += `
+        <tr class="${i<10 ? 'vip':''}">
+            <td>${i+1}</td>
+            <td>${c.name}</td>
+            <td>${c.country}</td>
+            <td><button onclick="addWin('${c.name}')">+25</button></td>
+            <td><button onclick="addDraw('${c.name}')">+10</button></td>
+            <td><button onclick="addLoss('${c.name}')">-8</button></td>
+            <td>${c.points}</td>
+            <td></td>
+        </tr>`;
+    });
+
+    document.getElementById("tableBody").innerHTML = html;
+}
+
+function addWin(name){
+    let x = clubs.find(c=>c.name===name);
+    x.points += 25;
+    render();
+}
+
+function addDraw(name){
+    let x = clubs.find(c=>c.name===name);
+    x.points += 10;
+    render();
+}
+
+function addLoss(name){
+    let x = clubs.find(c=>c.name===name);
+    x.points -= 8;
+    render();
+}
+
+document.getElementById("searchClub").oninput = render;
+document.getElementById("searchCountry").oninput = render;
+
+// ================================
+// SAVE & LOAD
+// ================================
+function saveData(){
+    localStorage.setItem("worldFootballData", JSON.stringify(clubs));
+    alert("Saved!");
+}
+
+function loadData(){
+    let d = localStorage.getItem("worldFootballData");
+    if(d){ clubs = JSON.parse(d); render(); }
+    else alert("No data found.");
+}
+
+render();
+</script>
+
+</body>
+</html>
